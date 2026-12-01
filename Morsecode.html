@@ -42,7 +42,7 @@
       border: 2px solid var(--border-subtle);
       border-radius: 8px;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       padding: 28px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
     }
@@ -73,7 +73,6 @@
       transition: all 0.08s ease;
     }
 
-    /* Add the 'active' class via JS while the button is held down */
     .status-light.active {
       background-color: var(--accent-amber);
       box-shadow: 0 0 12px var(--accent-amber);
@@ -177,6 +176,49 @@
     .btn-clear:hover {
       background-color: rgba(239, 68, 68, 0.1);
     }
+
+    /* Etched Reference Legend */
+    .reference-section {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .reference-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px 10px;
+      background-color: var(--bg-screen);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    .ref-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .ref-char {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .ref-code {
+      color: var(--accent-amber);
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 440px) {
+      .reference-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
   </style>
 </head>
 <body>
@@ -204,7 +246,35 @@
       <button class="btn-secondary" id="space-btn">Add Space</button>
       <button class="btn-secondary btn-clear" id="clear-btn">Clear</button>
     </div>
+
+    <div class="reference-section">
+      <span class="readout-label">International Morse Legend</span>
+      <div class="reference-grid" id="reference-grid"></div>
+    </div>
   </div>
+
+  <script>
+    // Populate the Morse Code Legend automatically
+    const morseAlphabet = {
+      'A': '·−',    'B': '−···',  'C': '−·−·',  'D': '−··',
+      'E': '·',     'F': '··−·',  'G': '−−·',   'H': '····',
+      'I': '··',    'J': '·−−−',  'K': '−·−',   'L': '·−··',
+      'M': '−−',    'N': '−·',    'O': '−−−',   'P': '·−−·',
+      'Q': '−−·−',  'R': '·−·',   'S': '···',   'T': '−',
+      'U': '··−',   'V': '···−',  'W': '·−−',   'X': '−··−',
+      'Y': '−·−−',  'Z': '−−··',  '0': '−−−−−', '1': '·−−−−',
+      '2': '··−−−', '3': '···−−', '4': '····−', '5': '·····',
+      '6': '−····', '7': '−−···', '8': '−−−··', '9': '−−−−·'
+    };
+
+    const grid = document.getElementById('reference-grid');
+    Object.entries(morseAlphabet).forEach(([char, code]) => {
+      const item = document.createElement('div');
+      item.className = 'ref-item';
+      item.innerHTML = `<span class="ref-char">${char}</span><span class="ref-code">${code}</span>`;
+      grid.appendChild(item);
+    });
+  </script>
 
 </body>
 </html>
