@@ -1,196 +1,210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Morse Code Translator</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            background-color: #f4f4f9;
-        }
-        .container {
-            text-align: center;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            max-width: 400px;
-            width: 100%;
-        }
-        #morseButton {
-            background-color: lightgray;
-            color: black;
-            font-size: 16px;
-            font-weight: bold;
-            padding: 15px 20px;
-            border: 3px solid black;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 200px;
-            margin-bottom: 20px;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        #morseButton:active {
-            background-color: blue;
-            color: white;
-        }
-        .sequence-display {
-            font-size: 18px;
-            color: #555;
-            margin-bottom: 10px;
-            min-height: 27px;
-        }
-        .result-display {
-            font-size: 24px;
-            font-weight: bold;
-            color: darkgreen;
-            margin-bottom: 25px;
-            min-height: 36px;
-            word-break: break-word;
-        }
-        .btn-frame {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-        .control-btn {
-            font-size: 14px;
-            padding: 8px 12px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        #translateBtn {
-            background-color: lightblue;
-            font-weight: bold;
-        }
-        #spaceBtn {
-            background-color: lightgray;
-        }
-        #clearBtn {
-            background-color: #ffcccb;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morse Code Transceiver</title>
+  <style>
+    @import url('https://googleapis.com');
+
+    :root {
+      --bg-chassis: #141518;
+      --bg-panel: #1E2025;
+      --bg-screen: #0D0E10;
+      --border-subtle: #2E323B;
+      --text-main: #E2E8F0;
+      --text-muted: #717A8C;
+      --accent-amber: #F59E0B;
+      --accent-amber-dark: #B45309;
+      --danger-red: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-chassis);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Main Hardware Unit */
+    .transceiver-box {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Status LED */
+    .status-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #333;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+      transition: all 0.08s ease;
+    }
+
+    /* Add the 'active' class via JS while the button is held down */
+    .status-light.active {
+      background-color: var(--accent-amber);
+      box-shadow: 0 0 12px var(--accent-amber);
+    }
+
+    /* Digital Readout Screens */
+    .readout-group {
+      margin-bottom: 20px;
+    }
+
+    .readout-label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .screen {
+      background-color: var(--bg-screen);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      word-break: break-all;
+    }
+
+    #morse-display {
+      color: var(--accent-amber);
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+    }
+
+    #text-display {
+      color: var(--text-main);
+      font-size: 1.15rem;
+    }
+
+    /* Tactile Telegraph Key */
+    .telegraph-key {
+      width: 100%;
+      background-color: var(--accent-amber);
+      color: #111;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 22px;
+      border: none;
+      border-radius: 6px;
+      border-bottom: 6px solid var(--accent-amber-dark);
+      cursor: pointer;
+      user-select: none;
+      margin: 10px 0 20px 0;
+      transition: transform 0.05s, border-bottom-width 0.05s;
+    }
+
+    .telegraph-key:active {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+    }
+
+    /* Secondary Action Switches */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background-color: #272A30;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #32363E;
+    }
+
+    .btn-secondary:active {
+      background-color: #1C1E22;
+    }
+
+    .btn-clear {
+      color: var(--danger-red);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-clear:hover {
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <button id="morseButton">Hold Me for Morse</button>
-    
-    <div class="sequence-display" id="sequenceLabel">Current Input: </div>
-    <div class="result-display" id="resultLabel">Text: </div>
-    
-    <div class="btn-frame">
-        <button class="control-btn" id="translateBtn">Next Letter</button>
-        <button class="control-btn" id="spaceBtn">Add Space</button>
-        <button class="control-btn" id="clearBtn">Clear All</button>
+  <div class="transceiver-box">
+    <div class="header">
+      <h1>CW-01 Morse Keyer</h1>
+      <div class="status-light" id="led"></div>
     </div>
-</div>
 
-<script>
-    // Morse Code Dictionary for translation
-    const MORSE_CODE_DICT = {
-        '.-': 'A', '-...': 'B', '-.-.': 'C', '-..': 'D', '.': 'E',
-        '..-.': 'F', '--.': 'G', '....': 'H', '..': 'I', '.---': 'J',
-        '-.-': 'K', '.-..': 'L', '--': 'M', '-.': 'N', '---': 'O',
-        '.--.': 'P', '--.-': 'Q', '.-.': 'R', '...': 'S', '-': 'T',
-        '..-': 'U', '...-': 'V', '.--': 'W', '-..-': 'X', '-.--': 'Y',
-        '--..': 'Z', '-----': '0', '.----': '1', '..---': '2', '...--': '3',
-        '....-': '4', '.....': '5', '-....': '6', '--...': '7', '---..': '8', 
-        '..-.-': '/', '..-.-.': '.', '----.': '9'
-    };
+    <div class="readout-group">
+      <span class="readout-label">Current Signal</span>
+      <div class="screen" id="morse-display"></div>
+    </div>
 
-    // Global tracking variables
-    let isHeld = false;
-    let counter = 0;
-    let currentSequence = [];
-    let fullSentence = "";
+    <div class="readout-group">
+      <span class="readout-label">Decoded Output</span>
+      <div class="screen" id="text-display"></div>
+    </div>
 
-    const morseButton = document.getElementById('morseButton');
-    const sequenceLabel = document.getElementById('sequenceLabel');
-    const resultLabel = document.getElementById('resultLabel');
-    const translateBtn = document.getElementById('translateBtn');
-    const spaceBtn = document.getElementById('spaceBtn');
-    const clearBtn = document.getElementById('clearBtn');
+    <button class="telegraph-key" id="morse-btn">Hold to Transmit</button>
 
-    // Runs every 10ms to check if the button is held down
-    setInterval(() => {
-        if (isHeld) {
-            counter++;
-        }
-    }, 10);
-
-    function onPress(event) {
-        event.preventDefault(); // Prevent zoom/scrolling behavior on mobile touch
-        isHeld = true;
-        counter = 0; // Reset counter for the new press
-    }
-
-    function onRelease(event) {
-        if (!isHeld) return;
-        isHeld = false;
-
-        // Threshold: If held for more than 10 frames (~100ms), it's a dash. Otherwise, a dot.
-        let symbol = (counter > 10) ? "-" : ".";
-        
-        currentSequence.push(symbol);
-        
-        // Update the background/live sequence display row
-        sequenceLabel.textContent = "Current Input: " + currentSequence.join(" ");
-        console.log(`Added: ${symbol} | Full Sequence: ${currentSequence.join("")}`);
-    }
-
-    function translateSequence() {
-        let sequenceStr = currentSequence.join("");
-        
-        // Find the letter, use empty string if it's an unrecognized sequence
-        let translation = MORSE_CODE_DICT[sequenceStr] || "";
-        
-        // Append the new letter to our full sentence string
-        fullSentence += translation;
-        
-        // Update the UI display with the building sentence
-        resultLabel.textContent = "Text: " + fullSentence;
-        
-        // Clear the temporary sequence for the next letter
-        currentSequence = [];
-        sequenceLabel.textContent = "Current Input: ";
-    }
-
-    function addSpace() {
-        fullSentence += " ";
-        resultLabel.textContent = "Text: " + fullSentence;
-    }
-
-    function clearText() {
-        fullSentence = "";
-        currentSequence = [];
-        resultLabel.textContent = "Text: ";
-        sequenceLabel.textContent = "Current Input: ";
-    }
-
-    // Bind mouse events to track down/up states accurately
-    morseButton.addEventListener('mousedown', onPress);
-    morseButton.addEventListener('mouseup', onRelease);
-    morseButton.addEventListener('mouseleave', () => { if (isHeld) onRelease(); });
-
-    // Bind touch events for mobile compatibility
-    morseButton.addEventListener('touchstart', onPress);
-    morseButton.addEventListener('touchend', onRelease);
-
-    // Bind action button clicks
-    translateBtn.addEventListener('click', translateSequence);
-    spaceBtn.addEventListener('click', addSpace);
-    clearBtn.addEventListener('click', clearText);
-</script>
+    <div class="controls">
+      <button class="btn-secondary" id="next-btn">Next Letter</button>
+      <button class="btn-secondary" id="space-btn">Add Space</button>
+      <button class="btn-secondary btn-clear" id="clear-btn">Clear</button>
+    </div>
+  </div>
 
 </body>
 </html>
